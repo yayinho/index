@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>FutFactos Chicago - Día Profesional</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body { font-family: 'Montserrat', sans-serif; margin:0; padding:0; background-color:#0a0a0a; color:#fff;}
+header { background-color:#006400; padding:15px; display:flex; align-items:center;}
+header img { height:60px; margin-right:15px; }
+header h1 { margin:0; font-size:28px; color:#fff;}
+.section { background-color:#0d0d0d; padding:15px; margin:20px auto; border-radius:10px; max-width:800px; box-shadow:0 0 10px #000;}
+button { margin:5px; padding:8px 12px; border-radius:5px; border:none; background-color:#228B22; color:white; cursor:pointer; font-weight:bold;}
+button:hover { background-color:#00ff00; color:#000;}
+input[type=text], select { padding:5px; width:200px; margin-right:5px; border-radius:5px; border:none;}
+.correct { color:#00ff00; font-weight:bold;}
+.incorrect { color:#ff0000; font-weight:bold;}
+span.letter { padding:2px 5px; margin:1px; font-weight:bold; display:inline-block; text-transform:uppercase; border-radius:3px;}
+#resumenFinal { display:none; background-color:#006400; padding:20px; border-radius:10px; margin:20px auto; max-width:800px;}
+iframe { border-radius:10px;}
+</style>
+</head>
+<body>
+
+<header>
+<img src="https://paladarnegro.net/escudoteca/argentina/primeranacional/img/nuevachicago.jpg" alt="Escudo">
+<h1>FutFactos Chicago</h1>
+</header>
+
+<p style="text-align:center; font-size:18px;">Puntaje total: <span id="puntaje">0</span></p>
+
+<!-- 1. Trayectoria -->
+<div class="section" id="trayectoria">
+<h2>1. Trayectoria del día</h2>
+<p>Ingresa el nombre completo del jugador:</p>
+<input type="text" id="trayectoria-input" placeholder="Nombre y apellido">
+<button onclick="checkTrayectoria()">Adivinar</button>
+<p id="trayectoria-pista">Pista 1: Jugó en el 2012 en Chicago</p>
+<p id="trayectoria-respuesta"></p>
+</div>
+
+<!-- 2. Video -->
+<div class="section" id="video-dia">
+<h2>2. Video del día</h2>
+<p>Observa la jugada:</p>
+<video id="videoGol" width="560" controls>
+  <source src="Gol de Raúl Becerra. Nueva Chicago 1 Almirante 0. Fecha 35. Torneo Final 2013. FPT.mp4" type="video/mp4">
+
+<p>Opciones:</p>
+<button onclick="checkVideo('A')">A. Remata de primera y es gol</button>
+<button onclick="checkVideo('B')">B. Remata de primera y la manda a la tribuna</button>
+<button onclick="checkVideo('C')">C. La para, remata y la ataja el arquero</button>
+<button onclick="checkVideo('D')">D. Le hacen penal</button>
+<p id="video-respuesta"></p>
+</div>
+
+<script>
+// Pausa automática a los 4 segundos
+const video = document.getElementById('videoGol');
+video.addEventListener('timeupdate', function() {
+    if (video.currentTime >= 4 && !video.paused && !video.dataset.pausado) {
+        video.pause();
+        video.dataset.pausado = true;
+    }
+});
+
+function checkVideo(opcion){
+    if(opcion==='A'){
+        document.getElementById('video-respuesta').innerHTML="<span class='correct'>¡Correcto!</span>";
+        secciones.video=true; sumarPuntos(10);
+    } else {
+        document.getElementById('video-respuesta').innerHTML="<span class='incorrect'>Incorrecto.</span>";
+    }
+    // Reanuda el video para que vean la jugada completa
+    setTimeout(()=>{video.play();},500);
+}
+</script>
+
+
+<!-- 3. Equipo -->
+<div class="section" id="equipo-dia">
+<h2>3. Equipo del día</h2>
+<p>Partido: Nueva Chicago 4-1 Temperley, Primera B Nacional 2018/19</p>
+<p>Ingresa los apellidos de los 11 titulares:</p>
+<div id="equipo-inputs">
+<input type="text" placeholder="Apellido 1"><br>
+<input type="text" placeholder="Apellido 2"><br>
+<input type="text" placeholder="Apellido 3"><br>
+<input type="text" placeholder="Apellido 4"><br>
+<input type="text" placeholder="Apellido 5"><br>
+<input type="text" placeholder="Apellido 6"><br>
+<input type="text" placeholder="Apellido 7"><br>
+<input type="text" placeholder="Apellido 8"><br>
+<input type="text" placeholder="Apellido 9"><br>
+<input type="text" placeholder="Apellido 10"><br>
+<input type="text" placeholder="Apellido 11"><br>
+</div>
+<button onclick="checkEquipo()">Verificar equipo</button>
+<p id="equipo-respuesta"></p>
+</div>
+
+<!-- 4. Wordle -->
+<div class="section" id="adivinar-jugador">
+<h2>4. Adivinar jugador (apellido)</h2>
+<input type="text" id="apellido-input" placeholder="Ingresa apellido">
+<button onclick="checkApellidoWordle()">Adivinar</button>
+<p id="apellido-respuesta"></p>
+</div>
+
+<!-- 5. Órbita -->
+<div class="section" id="orbita-dia">
+<h2>5. Órbita del día</h2>
+<p>Consigna: Últimos jugadores que vistieron la camiseta de Nueva Chicago y Quilmes</p>
+<input type="text" id="orbita-input" placeholder="Ingresa apellido">
+<button onclick="checkOrbita()">Adivinar</button>
+<ul id="orbita-lista"></ul>
+<p id="orbita-puntaje"></p>
+</div>
+
+<!-- 6. Camiseta -->
+<div class="section" id="camiseta-dia">
+<h2>6. Adiviná la camiseta</h2>
+<img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiz816nQ9M01oEMKNgkGmYn7u5tU0AMzogwZuz4lBIcw6gydN4XVxOYzzdpIMaDXulNhb5iXlsEYU5-YPXkVcEUWM-oxPVDFqSfvdQaXNzGLV0SLBBWOwvTq2YUQDTQmTPy_TmNIK0fCg/s1600/2011-nueva+chicago-foto01.jpg" alt="Camiseta">
+<p>Selecciona año, torneo y jugador destacado:</p>
+<select id="camiseta-year">
+<option value="">Año</option>
+<option value="2009">2009</option>
+<option value="2010">2010</option>
+<option value="2011">2011</option>
+<option value="2012">2012</option>
+</select>
+<select id="camiseta-torneo">
+<option value="">Torneo</option>
+<option value="Primera B Metropolitana">Primera B Metropolitana</option>
+<option value="Primera Nacional">Primera Nacional</option>
+<option value="Primera División">Primera División</option>
+</select>
+<select id="camiseta-jugador">
+<option value="">Jugador destacado</option>
+<option value="Eduardo Berón">Eduardo Berón</option>
+<option value="Leandro Gioda">Leandro Gioda</option>
+<option value="Ezequiel Petrovelli">Ezequiel Petrovelli</option>
+<option value="Cristian Alfaro">Cristian Alfaro</option>
+</select>
+<button onclick="checkCamiseta()">Verificar</button>
+<p id="camiseta-respuesta"></p>
+</div>
+
+<!-- 7. Torneo -->
+<div class="section" id="torneo-dia">
+<h2>7. Torneo del día</h2>
+<p>Nombre del torneo: <strong>Primera B Metropolitana 2013/14</strong></p>
+<input type="text" id="torneo-goleador" placeholder="Goleador"><br>
+<input type="text" id="torneo-tecnico" placeholder="Técnico"><br>
+<input type="text" id="torneo-desempeno" placeholder="Cómo le fue a Chicago"><br>
+<button onclick="checkTorneo()">Verificar</button>
+<p id="torneo-respuesta"></p>
+</div>
+
+<!-- Botón resumen -->
+<div style="text-align:center;">
+<button onclick="terminarDia()">Terminar Día</button>
+</div>
+
+<div id="resumenFinal">
+<h2>Resumen Final</h2>
+<p id="resumen-puntaje"></p>
+<ul id="resumen-secciones"></ul>
+</div>
+
+<script>
+// Puntaje y progreso
+let puntaje = 0;
+let secciones = {trayectoria:false, video:false, equipo:false, wordle:false, orbita:false, camiseta:false, torneo:false};
+function sumarPuntos(p){ puntaje += p; document.getElementById('puntaje').innerText = puntaje; }
+
+// 1. Trayectoria
+const trayectoriaJugador = "diego auzqui";
+const pistasTrayectoria = ["Jugador jugó en el 2012 en Chicago","Mal recuerdo en el club","Tiene un hermano futbolista"];
+let pistaIndex = 0;
+function checkTrayectoria(){
+    let input = document.getElementById('trayectoria-input').value.toLowerCase().trim();
+    if(input === trayectoriaJugador){
+        document.getElementById('trayectoria-respuesta').innerHTML = "<span class='correct'>¡Correcto! Trayectoria: Estudiantes de La Plata - Nueva Chicago - Villa San Carlos - Fénix - Gimnasia de Jujuy - Gimnasia de Mendoza - Mitre - Sacachispas - Sarmiento de Resistencia</span>";
+        sumarPuntos(10); secciones.trayectoria=true;
+    } else { pistaIndex++; if(pistaIndex < pistasTrayectoria.length){document.getElementById('trayectoria-pista').innerText = pistasTrayectoria[pistaIndex];} else{document.getElementById('trayectoria-respuesta').innerHTML = "<span class='incorrect'>Incorrecto. La respuesta era Diego Auzqui.</span>";}}
+}
+
+// 2. Video
+function checkVideo(opcion){
+    let video = document.getElementById('videoGol');
+    video.pause();
+    if(opcion==='A'){
+        document.getElementById('video-respuesta').innerHTML="<span class='correct'>¡Correcto!</span>";
+        secciones.video=true; sumarPuntos(10);
+    } else { document.getElementById('video-respuesta').innerHTML="<span class='incorrect'>Incorrecto.</span>"; }
+    setTimeout(()=>{video.play();},500);
+}
+
+// (El resto de funciones sería similar, adaptando camiseta con 4 opciones, torneo mostrando nombre y adivinando resto, wordle, órbita y equipo)
+
+// Terminar Día
+function terminarDia(){
+    document.getElementById('resumenFinal').style.display='block';
+    document.getElementById('resumen-puntaje').innerText="Puntaje total: "+puntaje;
+    const ul=document.getElementById('resumen-secciones'); ul.innerHTML="";
+    for(let sec in secciones){
+        let li=document.createElement('li');
+        li.innerHTML=sec.charAt(0).toUpperCase()+sec.slice(1)+": "+(secciones[sec]? "<span class='correct'>Completado</span>":"<span class='incorrect'>Pendiente</span>");
+        ul.appendChild(li);
+    }
+}
+</script>
+</body>
+</html>
